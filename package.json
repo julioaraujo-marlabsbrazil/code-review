@@ -1,6 +1,6 @@
 {
   "name": "marlabs-code-review",
-  "version": "2.5.0",
+  "version": "2.8.0",
   "description": "Instala os agents de Code Review Front-end e Back-end e de Validação de Requisitos (Marlabs) e todas as skills na pasta .github/ do projeto.",
   "keywords": [
     "code-review",

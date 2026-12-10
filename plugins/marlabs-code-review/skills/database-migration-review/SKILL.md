@@ -61,11 +61,16 @@ Durante o deploy, a versão anterior da aplicação pode continuar rodando com o
 Sinalizar quando a migration, no mesmo release em que o código deixa de usar o elemento:
 
 - remover ou renomear coluna ou tabela;
-- alterar tipo de coluna de forma incompatível;
+- alterar tipo de coluna de forma incompatível.
+
+Nesses casos, a alteração deveria ocorrer em etapas separadas (expandir, migrar e depois remover).
+
+Sinalizar sempre, independentemente do release em que o código passa a usar ou deixa de usar o elemento, porque a versão anterior da aplicação e os dados existentes podem violar a nova regra:
+
 - adicionar coluna `NOT NULL` sem valor default;
 - adicionar constraint que dados existentes ou a versão anterior possam violar.
 
-Nesses casos, a alteração deveria ocorrer em etapas separadas (expandir, migrar e depois remover).
+Nesses casos, a coluna ou a constraint deveria ser introduzida de forma compatível (ex.: com default, preenchimento prévio dos dados ou validação posterior).
 
 ---
 

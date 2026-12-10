@@ -139,8 +139,8 @@ Extrair de cada imagem `esperado` somente o que é visível e verificável no c�
 Regras:
 
 - cada item extraído vira um requisito do tipo `interface (UI/UX)` ou `texto ou mensagem`, com `Origem: Imagem N`;
-- aspectos puramente visuais (cores exatas, espaçamentos, alinhamento, tamanhos de fonte, ícones) só viram requisito quando o próprio `JIRA_TEXT` os pedir explicitamente; nesse caso, são avaliados como `NÃO VERIFICÁVEL` se o código não permitir confirmá-los;
-- quando a imagem divergir do `JIRA_TEXT` (ex.: um campo presente na imagem e ausente no texto, ou um rótulo diferente), não escolher entre os dois: extrair o requisito do texto, registrar a divergência em "Pontos a esclarecer com o PO" e citar as duas fontes;
+- aspectos puramente visuais (cores exatas, espaçamentos, alinhamento, tamanhos de fonte, ícones) só viram requisito quando o próprio `JIRA_TEXT` os pedir explicitamente; nesse caso, são encaminhados ao `requirements-traceability`, que define o veredito conforme a seção "Requisitos visuais" (esta skill não atribui vereditos);
+- quando a imagem divergir do `JIRA_TEXT` (ex.: um campo presente na imagem e ausente no texto, ou um rótulo diferente), não escolher entre os dois: extrair o requisito do texto, registrar a divergência em "Pontos a esclarecer com o PO", citando as duas fontes, e encaminhar também um aviso resumido (`Há divergências entre as imagens e o texto do Jira; ver "Pontos a esclarecer com o PO".`), conforme a lista de avisos do agente;
 - textos ilegíveis ou cortados na imagem não viram requisito; registrar em "Pontos a esclarecer com o PO";
 - dados pessoais ou sensíveis visíveis na imagem não são transcritos.
 

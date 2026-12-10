@@ -143,7 +143,9 @@ Classificar cada uma:
 
 Esta seção é informativa. Ela não altera vereditos nem o resultado final. Alterações de `possível escopo extra` devem ser citadas nos principais pontos da resposta, para que o desenvolvedor confirme com o PO.
 
-Arquivos das exclusões do Core não entram nesta análise, exceto manifestos de dependência alterados, que aparecem como `suporte técnico` ou `possível escopo extra`.
+Arquivos das exclusões do Core não entram nesta análise. Manifestos de dependência (`package.json`, `pom.xml`, `build.gradle`, `build.gradle.kts`), que não estão nas exclusões do Core, entram normalmente e aparecem como `suporte técnico` ou `possível escopo extra`; os lockfiles alterados não são analisados separadamente, mas acompanham a classificação do manifesto correspondente.
+
+Arquivos do próprio pacote de revisão (ver "Arquivos do próprio pacote" no Core) não entram nesta análise e não são classificados como `possível escopo extra`.
 
 ---
 

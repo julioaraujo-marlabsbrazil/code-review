@@ -33,7 +33,7 @@ npx marlabs-code-review
 Versão específica:
 
 ```bash
-npx marlabs-code-review@2.5.0
+npx marlabs-code-review@2.8.0
 ```
 
 Opções:
@@ -65,6 +65,29 @@ O que o instalador garante:
 Atualização para uma nova versão: execute `npx marlabs-code-review@<versão>`, revise o diff e comite em um PR. Nesse PR, as regras aplicadas na revisão ainda são as da `BASE_BRANCH`; a nova versão passa a valer após o merge.
 
 Logo após uma publicação, o download pode responder `404 Not Found` por alguns minutos enquanto o CDN do npm atualiza. Aguarde e execute de novo.
+
+### Depois de instalar
+
+Passos definidos em "Instalação no repositório", no `.github/code-review/CHANGELOG.md` instalado. O instalador não os executa, porque não altera arquivos fora das pastas do pacote e não remove arquivos:
+
+1. Excluir `.github/agents/code-reviewer.agent.md` (agente legado), quando existir.
+2. Fazer a instalação ou atualização em um PR separado do código, revisado por responsáveis definidos (ex.: `CODEOWNERS`).
+3. Recomendado: acrescentar ao `.gitattributes` do repositório, para que o Git mantenha os bytes exatos do pacote:
+
+   ```text
+   .github/agents/** -text
+   .github/skills/** -text
+   .github/code-review/** -text
+   ```
+
+4. Na primeira adoção (BASE_BRANCH ainda sem o pacote), executar o agente no PR de instalação informando o conteúdo do `SHA256SUMS` oficial da versão instalada, para que a adoção seja classificada como `verificada`. Para obter o arquivo:
+
+   ```bash
+   npm pack marlabs-code-review@<versão>
+   tar -xzf marlabs-code-review-<versão>.tgz package/SHA256SUMS
+   ```
+
+   O conteúdo fica em `package/SHA256SUMS`. Também pode ser consultado na aba de código do pacote no site do npm. O revisor do PR confirma que o conteúdo informado é o do pacote oficial.
 
 ## Publicar no npm
 

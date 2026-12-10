@@ -14,6 +14,61 @@ Estrutura do pacote (espelha `.github/`):
 - `skills/` → `.github/skills/`
 - `code-review/` → `.github/code-review/` (este changelog, o arquivo de decisões e o modelo de critérios de aceite)
 
+Instalação no repositório:
+
+1. Copiar `agents/`, `skills/` e `code-review/` para dentro de `.github/`, substituindo os arquivos atuais do pacote.
+2. Excluir manualmente `.github/agents/code-reviewer.agent.md` (agente legado), quando existir. O pacote não contém esse arquivo e não o remove sozinho; enquanto ele existir, os agentes registram um aviso.
+3. Fazer a instalação ou atualização em um PR separado do código, revisado por responsáveis definidos (ex.: `CODEOWNERS`).
+4. Recomendado: acrescentar ao `.gitattributes` do repositório a regra `-text` para `.github/agents/`, `.github/skills/` e `.github/code-review/`, para que o Git não converta o fim de linha e os arquivos mantenham os bytes exatos do pacote npm em qualquer sistema operacional. Sem isso, a conferência de integridade ainda funciona pelo conteúdo commitado, mas depende do Git Bash no Windows.
+5. Na primeira adoção (BASE_BRANCH ainda sem o pacote), executar o agente no PR de instalação informando o conteúdo do `SHA256SUMS` oficial do pacote npm `marlabs-code-review` na versão instalada, para que a adoção seja classificada como `verificada`. O revisor do PR confirma que o `SHA256SUMS` informado é o do pacote npm oficial.
+
+---
+
+## 2.8.0 — 2026-12-10
+
+Design System do projeto e código duplicado no review de Front-end. Nenhuma regra foi removida.
+
+| # | Frente | Arquivo | Alteração |
+|---|--------|---------|-----------|
+| 1 | Frontend | skills/ui-ux-consistency/SKILL.md | Nova seção "Design System e código duplicado (front)": o review considera o Design System do projeto (`src/designSystem`, exports em `src/designSystem/index.js`, tokens em `src/designSystem/theme/tokens.js`) e o código existente, e reporta como finding: componente criado na tela ou antd usado direto quando o DS tem equivalente; cor, fonte, raio ou espaçamento fixo quando existe token; e código duplicado em relação a `src/designSystem`, `src/newUXComponents`, `src/components` e `src/utils`, citando o original e sugerindo extrair ou reaproveitar. |
+| 2 | Frontend | skills/ui-ux-consistency/SKILL.md | Critérios complementares: localização do Design System a cada execução (com alternativa para outros projetos e aviso quando não houver DS), violação das regras de uso documentadas pelo próprio DS (ex.: import "bare" do DS, que quebra o build Docker), evidência obrigatória com `arquivo:linha` do equivalente ou do original, o que não é finding (valor sem token, valores dentro do próprio DS, testes, antd sem equivalente, semelhança trivial, duplicação preexistente), duplicação entre trechos novos do próprio Change Set e consolidação com o `architecture-review`. |
+| 3 | Frontend | skills/ui-ux-consistency/SKILL.md | Deixado explícito que o Design System do próprio projeto não é "design system externo" e deve ser considerado como referência obrigatória. |
+| 4 | Frontend | agents/code-review-frontend.md | Linha no bloco UI apontando para a nova seção da skill, e gatilho da skill ampliado para componentes, hooks, utils ou lógica reutilizável adicionados. |
+| 5 | Frontend | skills/code-review-core/SKILL.md | Descrição e gatilho da `ui-ux-consistency` atualizados no registro e na tabela de aplicabilidade, para que a skill também seja executada quando o Change Set adicionar hooks, utils ou lógica reutilizável. |
+
+---
+
+## 2.7.0 — 2026-12-10
+
+Primeira adoção do pacote segura e verificável. Nenhuma regra foi removida; os trechos alterados foram ajustados ou complementados.
+
+| # | Frente | Arquivo | Alteração |
+|---|--------|---------|-----------|
+| 1 | Ambos | code-review-core | Nova seção "Primeira adoção do pacote": a primeira adoção passa a ser classificada como `verificada` ou `não verificada`. É `verificada` quando o Change Set é um PR de instalação isolado (só arquivos do pacote, exclusão do agente legado e regras do pacote no `.gitattributes`), todos os arquivos conferem com o `SHA256SUMS` oficial do pacote npm `marlabs-code-review` informado pelo desenvolvedor (exceto `review-decisions.md`), nenhum arquivo do pacote tem alteração local, não há arquivo extra e a verificação de segurança crítica passa. |
+| 2 | Ambos | code-review-core | Mapeamento dos caminhos do `SHA256SUMS` para os arquivos instalados, igual ao do instalador npm. Quando o hash do workspace divergir só pela conversão de fim de linha do Git (`git ls-files --eol`), a conferência é feita pelo conteúdo commitado. |
+| 3 | Ambos | code-review-core | Nova seção "Comandos de integridade", somente leitura: `Get-FileHash -Algorithm SHA256` (Windows), `sha256sum` (Linux e macOS), `git cat-file blob HEAD:<caminho> \| sha256sum` (Git Bash, Linux e macOS), `git ls-files --eol` e `git status --porcelain` por arquivo. |
+| 4 | Ambos | code-review-core | Verificação de segurança crítica na primeira adoção: valem só os itens que não dependem de comparação com uma versão anterior (secrets, ferramentas amplas, instruções perigosas e ausência das proteções obrigatórias). |
+| 5 | Ambos | code-review-core, agents/requirements-validation.md | A primeira adoção `verificada` é considerada protegida: o agente de Validação de Requisitos não limita o resultado por esse motivo. A adoção `não verificada` mantém o aviso e o limite. O cabeçalho do relatório passa a mostrar `primeira adoção — verificada \| não verificada`. |
+| 6 | Ambos | agents/*.md | O passo de primeira adoção dos três agentes passa a executar a verificação do Core. O agente de Validação de Requisitos ganhou o parâmetro opcional `SHA256SUMS`. |
+| 7 | Ambos | CHANGELOG | Seção "Instalação no repositório" com a recomendação de `-text` no `.gitattributes` e o passo de primeira adoção verificada. |
+
+---
+
+## 2.6.0 — 2026-12-10
+
+Correções da estrutura dos agentes e nova regra de não apontar findings no próprio pacote. Nenhuma regra foi removida; os trechos alterados foram ajustados ou complementados.
+
+| # | Frente | Arquivo | Alteração |
+|---|--------|---------|-----------|
+| 1 | Ambos | code-review-core, agents/*.md | Nova seção "Arquivos do próprio pacote": agentes e skills não procuram nem apontam findings nos arquivos do pacote, exceto problemas críticos de segurança (secrets, enfraquecimento de READ-ONLY, comandos, ferramentas, origem das regras, decisões da BASE_BRANCH, escape e mascaramento do relatório). Novo motivo de invalidação `ARQUIVO_DO_PACOTE`. |
+| 2 | Ambos | code-review-core (CR-001) | A simples alteração das regras de revisão passa a gerar somente o aviso obrigatório, com a recomendação de revisão humana e `CODEOWNERS`. O finding passa a existir apenas como 🔴 CRÍTICO `Regras de revisão enfraquecidas no Change Set`, quando uma proteção de segurança for removida ou enfraquecida. |
+| 3 | Ambos | code-review-core, agents/requirements-validation.md (CR-002) | A exceção das skills de requisitos ausentes na BASE_BRANCH e a forma como a alteração das regras se aplica ao agente de Validação de Requisitos passam a ser definidas no Core ("Regras de proteção aplicadas ao agente de Validação de Requisitos"). O agente só referencia o Core. Quando as regras usadas não estiverem protegidas pela BASE_BRANCH, ou houver enfraquecimento das regras, o resultado nunca é ✅. |
+| 4 | Ambos | code-review-core, agents/*.md (CR-003) | A verificação do Core na BASE_BRANCH passa a ser restritiva (fail-closed): usa `git ls-tree`, diferencia "não possui" (saída vazia) de "erro" e interrompe a execução em qualquer erro, em vez de tratar como primeira adoção. Leitura de regras da BASE_BRANCH que falhar também interrompe. Orientação sobre a conversão de caminhos do Git Bash (`MSYS_NO_PATHCONV=1`). |
+| 5 | Ambos | CHANGELOG, code-review-core (CR-004) | Corrigida a entrada da 2.0.0: o agente legado foi removido do pacote, mas a exclusão no repositório é manual. Nova seção "Instalação no repositório" e novo aviso quando `.github/agents/code-reviewer.agent.md` existir no workspace. |
+| 6 | Ambos | agents/requirements-validation.md (CR-005) | `✅ REQUISITOS ATENDIDOS` passa a exigir pelo menos um requisito atendido; quando todos os requisitos estiverem fora do escopo, o resultado é `⚠️ VALIDAÇÃO INCOMPLETA`. |
+| 7 | Backend | agents/code-review-backend.md (CR-006) | Incluído o bloco "Qualidade", com os mesmos critérios gerais do agente Front-end. |
+| 8 | Ambos | caching-inspector, database-migration-review, requirements-extraction, requirements-traceability (CR-007) | Gatilho do `caching-inspector` alinhado ao Core ("direta ou indiretamente"). No `database-migration-review`, `NOT NULL` sem default e constraints passam a ser sinalizados sempre, e não só no release em que o código deixa de usar o elemento. A `requirements-extraction` deixa de atribuir veredito e envia as divergências entre imagem e texto para "Pontos a esclarecer com o PO", com aviso resumido. A `requirements-traceability` corrige a exceção de manifestos de dependência, que não estão nas exclusões do Core. |
+
 ---
 
 ## 2.5.0 — 2026-09-24
@@ -156,7 +211,7 @@ Reestruturação completa do pacote.
 - Bloco de código não fechado removido dos agentes.
 - Frontmatter adicionado ao `code-review-core`.
 - Tool `edit` adicionada aos agentes, restrita à gravação do relatório.
-- Agente legado `code-reviewer.agent.md` removido.
+- Agente legado `code-reviewer.agent.md` removido do pacote. A exclusão do arquivo `.github/agents/code-reviewer.agent.md` no repositório é manual (ver "Instalação no repositório"); a remoção não acontece sozinha ao instalar o pacote.
 
 ### Inconsistências
 

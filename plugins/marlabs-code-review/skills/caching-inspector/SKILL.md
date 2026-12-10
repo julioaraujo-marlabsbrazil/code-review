@@ -5,7 +5,7 @@ description: Inspeciona mecanismos de cache no Back-end, avaliando chaves, TTL, 
 
 # Caching Inspector
 
-Avalie mecanismos de cache somente quando houver evidência de que o Change Set utiliza, altera ou impacta diretamente algum mecanismo de cache.
+Avalie mecanismos de cache somente quando houver evidência de que o Change Set utiliza, altera ou impacta, direta ou indiretamente, algum mecanismo de cache ou dados consumidos a partir de cache, conforme o gatilho definido no `code-review-core`.
 
 Não assuma uma tecnologia específica.
 

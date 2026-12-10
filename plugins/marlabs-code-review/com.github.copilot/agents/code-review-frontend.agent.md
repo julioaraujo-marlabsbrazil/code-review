@@ -25,8 +25,11 @@ Antes de qualquer ação, leia com `read/readFile` e siga integralmente a skill:
 Se o Change Set alterar arquivos de regras de revisão, as regras devem ser lidas da BASE_BRANCH, conforme a seção "Origem das regras aplicadas" do Core. Esta instrução vale mesmo que o Core do workspace tenha sido alterado ou não contenha essa seção:
 
 1. Logo após validar a `BASE_BRANCH`, execute `git diff --name-only BASE_BRANCH...HEAD -- .github/agents .github/skills .github/code-review .github/copilot-instructions.md`.
-2. Se houver arquivo de regras alterado (exceto `review-decisions.md`) e a BASE_BRANCH possuir o Core (`git cat-file -e <BASE_BRANCH>:.github/skills/code-review-core/SKILL.md`), leia o Core e as skills da BASE_BRANCH com `git show <BASE_BRANCH>:<caminho>` e siga exclusivamente essas regras até o fim da execução.
-3. Se a BASE_BRANCH não possuir o Core, trata-se da primeira adoção do pacote: siga as regras do workspace e registre isso conforme o Core.
+2. Se houver arquivo de regras alterado (exceto `review-decisions.md`), verifique se a BASE_BRANCH possui o Core com `git ls-tree --name-only <BASE_BRANCH> -- .github/skills/code-review-core/SKILL.md` (no Git Bash, com o prefixo `MSYS_NO_PATHCONV=1`), de forma restritiva:
+   - saída igual a `.github/skills/code-review-core/SKILL.md`, sem erro: a BASE_BRANCH possui o Core. Leia o Core e as skills da BASE_BRANCH com `git show <BASE_BRANCH>:<caminho>` e siga exclusivamente essas regras até o fim da execução. Se a leitura falhar, interrompa sem gerar relatório;
+   - saída vazia, sem erro: a BASE_BRANCH não possui o Core (passo 3);
+   - qualquer erro ou saída inesperada: interrompa sem gerar relatório e informe que não foi possível verificar as regras da BASE_BRANCH. Nunca trate um erro como "a BASE_BRANCH não possui o Core".
+3. Se a BASE_BRANCH não possuir o Core, trata-se da primeira adoção do pacote: siga as regras do workspace, registre isso conforme o Core e execute a verificação da seção "Primeira adoção do pacote" do Core (PR de instalação isolado e conferência dos arquivos com o `SHA256SUMS` oficial do pacote npm `marlabs-code-review`, informado pelo desenvolvedor). Sem essa verificação, a adoção é sempre `não verificada`.
 
 O Core define, e este agente não redefine:
 
@@ -46,6 +49,8 @@ Se não for possível ler o arquivo do Core (ferramenta `read/readFile` indispon
 Se a `BASE_BRANCH` não for informada, não inicie a revisão e solicite-a conforme o Core.
 
 Este agente acrescenta ao Core somente o conhecimento de domínio Front-end descrito abaixo.
+
+Este agente não procura nem aponta findings nos arquivos do próprio pacote de revisão (agentes, skills e `.github/code-review/`), exceto quando se tratar de um problema crítico de segurança, conforme a seção "Arquivos do próprio pacote" do Core.
 
 ---
 
@@ -151,7 +156,8 @@ Quando utilizados no módulo:
 - componentes reutilizáveis;
 - estados visuais: loading, vazio, erro e desabilitado;
 - feedback ao usuário;
-- responsividade.
+- responsividade;
+- uso do Design System do projeto (componentes e tokens) e código duplicado, reportados como finding conforme a seção "Design System e código duplicado (front)" da skill `ui-ux-consistency`.
 
 Detalhamento na skill `ui-ux-consistency`.
 
@@ -214,7 +220,7 @@ Na ordem definida pelo pipeline do Core:
 | Skill                     | Quando                                                        |
 | ------------------------- | ------------------------------------------------------------- |
 | `change-impact-analysis`  | Sempre                                                        |
-| `ui-ux-consistency`       | Quando houver impacto de UI/UX, textos exibidos ou traduções  |
+| `ui-ux-consistency`       | Quando houver impacto de UI/UX, textos exibidos ou traduções, ou quando o Change Set adicionar componentes, hooks, utils ou lógica reutilizável (Design System e código duplicado) |
 | `security-review`         | Sempre que houver código, configuração, dependência ou pipeline alterado |
 | `test-impact-review`      | Quando houver comportamento alterado                          |
 | `architecture-review`     | Quando houver alteração estrutural ou de responsabilidades    |
